@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Apply (or remove) the dev test data in the birthday dev sites, from the host via the DB ports.
+#
+# Usage: dev/fixture.sh [-c] [4|5|6 ...]
+#   no version   all three sites (J4, J5, J6)
+#   -c           only remove the test data (cleanup.sql)
+# Without -c it runs cleanup.sql first, so it can be repeated (birthdays are relative to today).
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CLEAN_ONLY=0
+while getopts c opt; do
+    case $opt in
+        c) CLEAN_ONLY=1 ;;
+        *) exit 2 ;;
+    esac
+done
+shift $((OPTIND - 1))
+VERSIONS=("${@:-4 5 6}")
+# shellcheck disable=SC2206
+VERSIONS=(${VERSIONS[*]})
+
+for v in "${VERSIONS[@]}"; do
+    case $v in
+        4) port=43101 ;;
+        5) port=43111 ;;
+        6) port=43121 ;;
+        *) echo "Unknown Joomla version $v" >&2; exit 2 ;;
+    esac
+    db=(mariadb -h127.0.0.1 -P"$port" -ujdev -pjdevpw jdevdb)
+    "${db[@]}" < "$HERE/cleanup.sql"
+    if [[ $CLEAN_ONLY == 0 ]]; then
+        "${db[@]}" < "$HERE/fixture.sql"
+        echo "J$v: test data applied"
+    else
+        echo "J$v: test data removed"
+    fi
+done
