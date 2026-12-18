@@ -60,16 +60,16 @@ Folder: `~/projects/schuweb-extensions/birthday/` (`git/` = this repo, `containe
 `packages/` = build output). Compose file `container/dev/podman-compose.yml`, project name `birthday-dev`.
 Rootless podman, keep-id mapping (same as sitemap-dev, needs the AppArmor override described there).
 Containers are not always running: ask before starting them. `podman-compose up -d` / `down` in `container/dev`.
-Its ports (431xx) don't collide with sitemap-dev, both stacks can run at the same time.
+Its ports (433xx) collide with no other local stack (port register: `~/projects/schuweb-extensions/README.md`).
 
 | Joomla | PHP | Kunena | Web | MariaDB (host) | Xdebug | Web root |
 |--------|-----|--------|-----|----------------|--------|----------|
-| 4.4 | 8.1 | 6.3.10 | http://localhost:43100 | 43101 | 9013 | `container/dev/j4/html` |
-| 5.4 | 8.3 | 6.4.19 | http://localhost:43110 | 43111 | 9014 | `container/dev/j5/html` |
-| 6.2 | 8.4 | 7.1.2  | http://localhost:43120 | 43121 | 9015 | `container/dev/j6/html` |
+| 4.4 | 8.1 | 6.3.10 | http://localhost:43300 | 43301 | 9013 | `container/dev/j4/html` |
+| 5.4 | 8.3 | 6.4.19 | http://localhost:43310 | 43311 | 9014 | `container/dev/j5/html` |
+| 6.2 | 8.4 | 7.1.2  | http://localhost:43320 | 43321 | 9015 | `container/dev/j6/html` |
 
 - Backend login `admin` / `jdevadminpw1` (dev only). DB `jdevdb`, `jdev` / `jdevpw`, prefix `jos_`:
-  `mariadb -h127.0.0.1 -P43121 -ujdev -pjdevpw jdevdb`. Debug mode + maximum error reporting are on.
+  `mariadb -h127.0.0.1 -P43321 -ujdev -pjdevpw jdevdb`. Debug mode + maximum error reporting are on.
 - The repo is mounted at `/KBirthday`; `modules/mod_sw_kbirthday`, `media/mod_sw_kbirthday` and the
   language files are symlinks into it, so edits are live. Re-create with
   `podman-compose exec -T --user www-data php-j6 /KBirthday/dev/setup-dev-container.sh` (also discover-installs

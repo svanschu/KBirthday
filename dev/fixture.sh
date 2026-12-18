@@ -22,9 +22,9 @@ VERSIONS=(${VERSIONS[*]})
 
 for v in "${VERSIONS[@]}"; do
     case $v in
-        4) port=43101 ;;
-        5) port=43111 ;;
-        6) port=43121 ;;
+        4) port=43301 ;;
+        5) port=43311 ;;
+        6) port=43321 ;;
         *) echo "Unknown Joomla version $v" >&2; exit 2 ;;
     esac
     db=(mariadb -h127.0.0.1 -P"$port" -ujdev -pjdevpw jdevdb)
