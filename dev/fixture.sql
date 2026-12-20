@@ -1,6 +1,6 @@
 -- Dev test data for SchuWeb Birthday (ids 9000-9099). Apply with dev/fixture.sh, which runs cleanup.sql first.
 -- Birthdays are relative to CURDATE(), so re-apply the fixture on another day.
--- Table prefix is jos_ (the dev sites are installed with it).
+-- Table prefix is jos_ (the dev sites are installed with it). CB part: dev/fixture-cb.sql.
 
 -- Users (group Registered = 2). Password is empty: they can't log in, they only provide birthdays.
 INSERT INTO jos_users (id, name, username, email, password, block, registerDate, params) VALUES
