@@ -7,6 +7,7 @@
             <item>fix #67 error page and duplicate threads when creating the birthday topic with Kunena 6.4 and 7</item>
             <item>fix error page with profile links and Kunena 7 outside of the forum</item>
             <item>fix #69 users without a birthdate were listed (Kunena 6.4 and 7)</item>
+            <item>fix error page when a greeting mail could not be sent</item>
         </fix>
         <addition>
         </addition>

@@ -51,10 +51,16 @@ class MailHelper extends BirthdayHelper
                 $message = self::getMessage($username);
                 $config = $this->app->getConfig();
                 //Prepare mail
-                $return = Factory::getContainer()
-                    ->get(MailerFactoryInterface::class)
-                    ->createMailer()
-                    ->sendMail($config->get('mailfrom'), $config->get('fromname'), $user['email'], $subject, $message);
+                try {
+                    $return = Factory::getContainer()
+                        ->get(MailerFactoryInterface::class)
+                        ->createMailer()
+                        ->sendMail($config->get('mailfrom'), $config->get('fromname'), $user['email'], $subject, $message);
+                } catch (\Throwable $e) {
+                    // Joomla throws if the mail server fails or sending is switched off, this must not break the page
+                    $return = false;
+                    Log::add('Birthday mail for user ' . (int) $user['userid'] . ' failed: ' . $e->getMessage(), Log::ERROR, 'mod_sw_kbirthday');
+                }
                 if ($return !== true) {
                     Log::add(Text::_('SCHUWEB_BIRTHDAY_SEND_MAIL_FAILED'), Log::ERROR, 'mod_sw_kbirthday');
                 } else {
