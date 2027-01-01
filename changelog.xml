@@ -11,7 +11,7 @@
         <addition>
         </addition>
         <change>
-            <item>Kunena birthdates less than 5 years ago are ignored, because Kunena stores the current date for an empty birthdate</item>
+            <item>Kunena birthdates on or after the registration date of the user are ignored, because Kunena stores the current date for an empty birthdate</item>
             <item>problems when creating the birthday topic are written to the log mod_sw_kbirthday.errors.php instead of being shown to visitors</item>
         </change>
         <remove>

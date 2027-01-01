@@ -346,9 +346,10 @@ abstract class BirthdayHelper
             ->having('till <= ' . $this->params->get('nextxdays'))
             ->order('till');
 
-        if (!empty($birthdayFields['minage'])) {
+        // Nobody is born after the registration, see KunenaHelper. Skip the check if the registration date is unknown.
+        if (!empty($birthdayFields['beforeRegistration'])) {
             $query->where(
-                'YEAR(CURDATE()) - YEAR(a.' . $birthdayFields['birthdate'] . ') >= ' . (int) $birthdayFields['minage']
+                '(YEAR(b.registerDate) = 0 OR a.' . $birthdayFields['birthdate'] . ' < DATE(b.registerDate))'
             );
         }
 

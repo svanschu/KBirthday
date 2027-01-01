@@ -89,7 +89,7 @@ Its ports (433xx) collide with no other local stack (port register: `~/projects/
 `dev/cleanup.sql`; `-c` only removes it. Where CB is installed it also applies `dev/fixture-cb.sql`
 (creates the CB date field `cb_birthday` once, CB profiles with the same birthdates, module 9003). Ids 9000-9099. Birthdays are relative to today: re-apply on another day.
 - Users 9001-9009 with Kunena birthdates: today, tomorrow, +2 (HTML in the name), +3 (hidden via `hideuser`),
-  +5, +20, yesterday, 29 Feb, none (Kunena default `1000-01-01`); 9010 has today's date as birthdate (Kunena stores that for an empty field);
+  +5, +20, yesterday, 29 Feb, none (Kunena default `1000-01-01`); 9010/9011 have the date of a profile save as birthdate (Kunena stores that for an empty field), 9012 has no registration date;
   9000 is the bot for forum threads.
 - Kunena section 9000 / category 9001 for the thread connection.
 - Modules on `sidebar-right`: 9000 Kunena/default (published), 9001 Kunena/forum thread (unpublished,

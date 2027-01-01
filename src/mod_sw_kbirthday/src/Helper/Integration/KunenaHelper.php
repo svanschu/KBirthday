@@ -48,8 +48,9 @@ class KunenaHelper extends IntegrationHelper
             $birthdayFields['birthdate'] = 'birthdate';
             $birthdayFields['fromtable'] = '#__kunena_users';
             $birthdayFields['userid'] = 'userid';
-            // Kunena stores the current date if a profile is saved without a birthdate, so ignore implausible ones
-            $birthdayFields['minage'] = 5;
+            // Kunena stores the current date if a profile is saved without a birthdate. That date is never before the
+            // registration of the user, a real birthdate always is.
+            $birthdayFields['beforeRegistration'] = true;
         }
 
         if (KunenaFactory::getConfig()->username == 0)

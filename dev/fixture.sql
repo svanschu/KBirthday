@@ -14,10 +14,12 @@ INSERT INTO jos_users (id, name, username, email, password, block, registerDate,
  (9007, 'Grete NoBirthdate',   'grete',     'grete@example.test',     '', 0, NOW(), '{}'),
  (9008, 'Hans <i>Html</i>',    'hans',      'hans@example.test',      '', 0, NOW(), '{}'),
  (9009, 'Ida Hidden',          'ida',       'ida@example.test',       '', 0, NOW(), '{}'),
- (9010, 'Jan EmptyProfile',    'jan',       'jan@example.test',       '', 0, NOW(), '{}');
+ (9010, 'Jan EmptyProfile',    'jan',       'jan@example.test',       '', 0, NOW(), '{}'),
+ (9011, 'Kim OldEmptyProfile', 'kim',       'kim@example.test',       '', 0, NOW() - INTERVAL 9 YEAR, '{}'),
+ (9012, 'Leo NoRegisterDate',  'leo',       'leo@example.test',       '', 0, '0000-00-00 00:00:00', '{}');
 
 INSERT INTO jos_user_usergroup_map (user_id, group_id)
-SELECT id, 2 FROM jos_users WHERE id BETWEEN 9000 AND 9010;
+SELECT id, 2 FROM jos_users WHERE id BETWEEN 9000 AND 9012;
 
 -- Kunena profiles. Grete and the bot get no birthdate: Kunena 6/7 stores the column default 1000-01-01.
 INSERT INTO jos_kunena_users (userid, birthdate) VALUES
@@ -31,7 +33,9 @@ INSERT INTO jos_kunena_users (userid, birthdate) VALUES
  (9007, DEFAULT),                                            -- no birthdate: must not be listed
  (9008, CURDATE() + INTERVAL 2 DAY - INTERVAL 50 YEAR),     -- HTML in the name: must be escaped
  (9009, CURDATE() + INTERVAL 3 DAY - INTERVAL 20 YEAR),     -- hidden via the module option "hideuser"
- (9010, CURDATE());                                          -- Kunena stores today for a profile saved without birthdate: must not be listed
+ (9010, CURDATE()),                                          -- Kunena stores today for a profile saved without birthdate: must not be listed
+ (9011, CURDATE() + INTERVAL 1 DAY - INTERVAL 7 YEAR),      -- same, but saved 7 years ago: must not be listed
+ (9012, CURDATE() + INTERVAL 4 DAY - INTERVAL 33 YEAR);     -- unknown registration date: must be listed
 
 -- Kunena section + category for the "forum thread" connection (bcatid 9001, bot 9000)
 INSERT INTO jos_kunena_categories
