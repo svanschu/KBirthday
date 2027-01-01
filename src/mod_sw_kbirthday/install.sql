@@ -17,13 +17,3 @@ CREATE TABLE IF NOT EXISTS `#__schuweb_birthday_message` (
   `topicid` int(11) NOT NULL,
   PRIMARY KEY (`userid`)
 );
-
--- @since 2.0.0
-CREATE TABLE IF NOT EXISTS `#__schuweb_birthday` (
-  `userid` int(11) NOT NULL,
-  `daystill` smallint(11) unsigned NOT NULL,
-  `age` tinyint(11) unsigned NOT NULL,
-  `birthdate` date NOT NULL,
-  `correction` tinyint(4) NOT NULL,
-  `calcdate` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
-);

@@ -2,6 +2,27 @@
     <changelog>
         <element>mod_sw_kbirthday</element>
         <type>module</type>
+        <version>3.1.4</version>
+        <fix>
+            <item>fix #70 error page with "calculation interval: one time per day" and "display age" switched off</item>
+            <item>fix #70 several modules with "one time per day" showed the same list</item>
+            <item>fix #70 greeting mails were never sent with "one time per day"</item>
+            <item>fix #70 wrong day and duplicate entries with "one time per day"</item>
+            <item>fix birthday topic and greeting mail on another day than in the list (time zone, 29 February)</item>
+        </fix>
+        <addition>
+        </addition>
+        <change>
+            <item>"one time per day" uses the Joomla cache, the table #__schuweb_birthday is removed</item>
+        </change>
+        <remove>
+        </remove>
+        <note>
+        </note>
+    </changelog>
+    <changelog>
+        <element>mod_sw_kbirthday</element>
+        <type>module</type>
         <version>3.1.3</version>
         <fix>
             <item>fix #67 error page and duplicate threads when creating the birthday topic with Kunena 6.4 and 7</item>

@@ -42,7 +42,7 @@ class KunenaHelper extends BirthdayHelper
         if ( !($integration == 'jomsocial' || $integration == 'comprofiler' || $fail )) {
             $username = KunenaFactory::getUser($user['userid'])->getName();
 
-            if (($user['birthdate']->format('z') + $user['correction']) == $this->time_now->format('z')) {
+            if ($this->isBirthday($user)) {
                 
                 $query = $this->db->getQuery(true);
                 $query->select('a.topicid, b.first_post_time AS year, b.category_id AS catid')

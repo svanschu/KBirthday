@@ -10,7 +10,9 @@
 defined('_JEXEC') or die();
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Installer\InstallerAdapter;
 use Joomla\CMS\Installer\InstallerScript;
+use Joomla\Database\DatabaseInterface;
 
 class mod_sw_kbirthdayInstallerScript extends InstallerScript
 {
@@ -56,18 +58,6 @@ class mod_sw_kbirthdayInstallerScript extends InstallerScript
 
         $oldRelease = $manifest['version'];
 
-        if (version_compare($oldRelease, '2.0.0') < 0) {
-            $db->setQuery("CREATE TABLE IF NOT EXISTS `#__schuweb_birthday` (
-  `userid` int(11) NOT NULL,
-  `daystill` smallint(11) unsigned NOT NULL,
-  `age` tinyint(11) unsigned NOT NULL,
-  `birthdate` date NOT NULL,
-  `correction` tinyint(4) NOT NULL,
-  `calcdate` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
-);");
-            $db->execute();
-        }
-
         if (version_compare($oldRelease, '3.1.0') <= 0) {
             $ids = $this->getInstances(true);
 
@@ -82,5 +72,23 @@ class mod_sw_kbirthdayInstallerScript extends InstallerScript
         }
 
         $this->extension = 'mod_SCHUWEB_BIRTHDAY';
+    }
+
+    /**
+     * Called after any type of action
+     *
+     * @param   string           $route   Which action is happening (install|uninstall|discover_install|update)
+     * @param   InstallerAdapter $parent  The object responsible for running this script
+     *
+     * @return  void
+     *
+     * @since   __BUMP_VERSION__
+     */
+    public function postflight($route, $parent)
+    {
+        // "Calculate once per day" uses the Joomla cache now
+        if ($route === 'update') {
+            Factory::getContainer()->get(DatabaseInterface::class)->setQuery('DROP TABLE IF EXISTS `#__schuweb_birthday`')->execute();
+        }
     }
 }

@@ -4,7 +4,7 @@ Joomla site module that lists the upcoming birthdays of the site's users. Birthd
 "integration" (Kunena, Community Builder or JomSocial). A "connection" decides what the name links to:
 nothing, the profile, a Kunena thread created on the birthday, or a greeting e-mail sent once.
 Element `mod_sw_kbirthday` (legacy name, see issues #59/#63), namespace `SchuWeb\Module\Birthday`.
-Latest release 3.1.2 (2024, J4 + J5). Work in progress: **4.0.0** = Joomla 5 + 6 only (J4 dropped, Kunena 6.4 doesn't
+Latest release 3.1.3 (2027-01-01, J4 + J5 + J6). Work in progress: **4.0.0** = Joomla 5 + 6 only (J4 dropped, Kunena 6.4 doesn't
 support it), bug fixes and modernisation; tracking issue #86.
 
 ## Repository layout
