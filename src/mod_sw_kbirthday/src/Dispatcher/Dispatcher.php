@@ -27,7 +27,7 @@ use SchuWeb\Module\Birthday\Site\Helper\BirthdayHelper;
 /**
  * Dispatcher class for mod_articles_latest
  *
- * @since  _BUMP_VERSION_
+ * @since  3.1.0
  */
 class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareInterface
 {
@@ -38,7 +38,7 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
      *
      * @return  array
      *
-     * @since   _BUMP_VERSION_
+     * @since   3.1.0
      */
     protected function getLayoutData()
     {

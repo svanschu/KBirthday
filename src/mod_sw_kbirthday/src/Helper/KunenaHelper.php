@@ -168,7 +168,7 @@ class KunenaHelper extends BirthdayHelper
      *
      * @return  void
      *
-     * @since   __BUMP_VERSION__
+     * @since   3.1.3
      */
     private function removeEmptyTopic($topic, $message)
     {

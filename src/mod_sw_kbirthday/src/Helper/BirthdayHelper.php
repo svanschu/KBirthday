@@ -30,7 +30,7 @@ abstract class BirthdayHelper
      * The application instance
      *
      * @var    CMSApplicationInterface
-     * @since  __BUMP_VERSION__
+     * @since  3.1.0
      */
     protected $app;
 
@@ -38,7 +38,7 @@ abstract class BirthdayHelper
      * Module parameter
      * 
      * @var     Registry
-     * @since  __BUMP_VERSION__
+     * @since  3.1.0
      */
     protected $params;
 
@@ -46,14 +46,14 @@ abstract class BirthdayHelper
      * Database Object
      * 
      * @var     DatabaseDriver
-     * @since  __BUMP_VERSION__
+     * @since  3.1.0
      */
     protected $db;
 
     /**
      * Integration Object
      * 
-     * @since  __BUMP_VERSION__
+     * @since  3.1.0
      */
     protected $integration;
 
@@ -61,7 +61,7 @@ abstract class BirthdayHelper
      * Website Time Zone
      * 
      * @var string
-     * @since  __BUMP_VERSION__
+     * @since  3.1.0
      */
     protected $soffset;
 
@@ -69,7 +69,7 @@ abstract class BirthdayHelper
      * Time now with the configured Website Time Zone
      * 
      * @var Date
-     * @since  __BUMP_VERSION__
+     * @since  3.1.0
      */
     protected $time_now;
 
@@ -91,7 +91,7 @@ abstract class BirthdayHelper
     /**
      * Set the helper class for integration
      * 
-     * @since   _BUMP_VERSION_
+     * @since   3.1.0
      */
     function setIntegration($integration)
     {

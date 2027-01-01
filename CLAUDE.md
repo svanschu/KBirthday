@@ -52,8 +52,7 @@ Same rules as SchuWeb Sitemap (`~/Git/SchuWeb-Sitemap/CLAUDE.md`):
 ## Build placeholders
 
 `sw.build.version` and `sw.build.date` are replaced by Phing. **Never replace them in the source.**
-`__BUMP_VERSION__` goes into `@since` of new code and is replaced with the release version before a release
-(the code still has some `_BUMP_VERSION_` with one underscore: same meaning, fix when touched).
+`__BUMP_VERSION__` goes into `@since` of new code and is replaced with the release version before a release.
 
 ## Dev environment (podman)
 

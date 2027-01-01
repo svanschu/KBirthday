@@ -31,7 +31,7 @@ abstract class IntegrationHelper
      * Database Object
      * 
      * @var     DatabaseDriver
-     * @since  __BUMP_VERSION__
+     * @since  3.1.0
      */
     protected $db;
 
