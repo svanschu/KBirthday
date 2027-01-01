@@ -340,9 +340,17 @@ abstract class BirthdayHelper
             $query->select('(YEAR(CURDATE()) - YEAR(a.' . $birthdayFields['birthdate'] . ') + (RIGHT(CURDATE(),5)>RIGHT(DATE(a.' . $birthdayFields['birthdate'] . '),5))) AS age');
         $query->from($birthdayFields['fromtable'] . ' AS a')
             ->innerJoin('#__users AS b ON a.' . $birthdayFields['userid'] . ' = b.id' . $jomsocial)
+            // No birthdate: NULL, 0000-00-00, 0001-01-01 or 1000-01-01 (default since Kunena 6.4)
+            ->where('YEAR(a.' . $birthdayFields['birthdate'] . ') > 1000')
             ->having('till >= 0')
             ->having('till <= ' . $this->params->get('nextxdays'))
             ->order('till');
+
+        if (!empty($birthdayFields['minage'])) {
+            $query->where(
+                'YEAR(CURDATE()) - YEAR(a.' . $birthdayFields['birthdate'] . ') >= ' . (int) $birthdayFields['minage']
+            );
+        }
 
         $query->order($this->db->escape($birthdayFields['$order']));
         $this->db->setQuery($query, 0, $this->params->get('limit'));

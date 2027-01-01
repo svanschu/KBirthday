@@ -94,45 +94,51 @@ class KunenaHelper extends BirthdayHelper
                             'category_id' => (int)$catid
                         );
 
-                        $category = KunenaCategoryHelper::get((int)$catid);
-                        $app = Factory::getApplication();
-                        if (!$category->exists()) {
-                            $app->setUserState('com_kunena.postfields', $fields);
-                            $app->enqueueMessage($category->getError(), 'notice');
+                        $topic   = null;
+                        $message = null;
+
+                        // A failing thread must never break the page the module is shown on
+                        try {
+                            $category = KunenaCategoryHelper::get((int)$catid);
+                            if (!$category->exists()) {
+                                throw new \RuntimeException('Kunena category ' . (int)$catid . ' does not exist');
+                            }
+
+                            // Only log it: Kunena caches the categories of the first checked user, so this can fail wrongly
+                            try {
+                                $category->tryAuthorise('topic.create', $_user);
+                            } catch (\Exception $e) {
+                                Log::add(
+                                    'The bot user may not create topics in Kunena category ' . (int)$catid . ': ' . $e->getMessage(),
+                                    Log::WARNING,
+                                    'mod_sw_kbirthday'
+                                );
+                            }
+
+                            list($topic, $message) = $category->newTopic($fields, $_user, $safefields);
+
+                            if (!$message->save()) {
+                                throw new \RuntimeException('Kunena could not save the message');
+                            }
+
+                            // Save the new topic to the topic user matching table, otherwise the next visitor creates another one
+                            $query = $this->db->getQuery(true);
+                            $query->insert('#__schuweb_birthday_message')
+                                ->set('userid = ' . (int)$user['userid'])
+                                ->set('topicid = ' . (int)$topic->id);
+                            $this->db->setQuery($query);
+                            $this->db->execute();
+                        } catch (\Throwable $e) {
+                            Log::add(
+                                'Birthday thread for user ' . (int)$user['userid'] . ' failed: ' . $e->getMessage(),
+                                Log::ERROR,
+                                'mod_sw_kbirthday'
+                            );
+                            $this->removeEmptyTopic($topic, $message);
+                            $user['link'] = KunenaUserHelper::get($user['userid'])->getLink($username);
+
+                            return;
                         }
-
-                        try
-	                    {
-		                    $category->tryAuthorise('topic.create', $_user);
-	                    }
-	                    catch (\Exception $exception)
-	                    {
-		                    $app->setUserState('com_kunena.postfields', $fields);
-		                    $app->enqueueMessage($exception->getMessage(), 'notice');
-	                    }
-                        
-                        list($topic, $message) = $category->newTopic($fields, $_user, $safefields);
-
-                        //save message
-                        $success = $message->save();
-                        if (!$success) {
-                            $app->enqueueMessage($message->getError(), 'error');
-                            $app->setUserState('com_kunena.postfields', $fields);
-                            //$this->redirectBack ();
-                        }
-                        // Display possible warnings (upload failed etc)
-                        foreach ($message->getErrors() as $warning) {
-                            $app->enqueueMessage($warning, 'notice');
-                        }
-
-                        //Save the new topic to the topic user matching table
-                        $query = $this->db->getQuery(true);
-                        $query->insert('#__schuweb_birthday_message')
-                            ->set('userid = ' . $user['userid'])
-                            ->set('topicid = ' . $topic->id);
-                        $this->db->setQuery($query);
-                        $this->db->execute();
-
 
                         //TODO alt tag
                         $user['link'] = '<a href="' . $message->getUrl($catid, true) . '">' . $username . '</a>';
@@ -151,6 +157,27 @@ class KunenaHelper extends BirthdayHelper
             }
         } else {
             $user['link'] = $this->integration->getProfileLink($user);
+        }
+    }
+
+    /**
+     * Kunena stores the topic before the message. Remove the topic if its message could not be saved.
+     *
+     * @param   object|null  $topic    the new topic
+     * @param   object|null  $message  the new message
+     *
+     * @return  void
+     *
+     * @since   __BUMP_VERSION__
+     */
+    private function removeEmptyTopic($topic, $message)
+    {
+        try {
+            if ($topic && $message && $topic->exists() && !$message->exists()) {
+                $topic->delete();
+            }
+        } catch (\Throwable $e) {
+            Log::add('Empty birthday topic could not be removed: ' . $e->getMessage(), Log::WARNING, 'mod_sw_kbirthday');
         }
     }
 }

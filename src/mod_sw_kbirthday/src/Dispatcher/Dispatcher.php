@@ -94,6 +94,11 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
             }
         }
 
+        // Kunena 7 doesn't load its API on every page anymore
+        if (($integration === 'Kunena' || $kunenaConnection === 'Kunena') && method_exists(KunenaForum::class, 'loadApi')) {
+            KunenaForum::loadApi();
+        }
+
         /** @var Birthdayhelper */
         $birthdayHelper = $this->getHelperFactory()
             ->getHelper($data['params']->get('connection').'Helper', $data['params']->toArray());

@@ -2,6 +2,26 @@
     <changelog>
         <element>mod_sw_kbirthday</element>
         <type>module</type>
+        <version>3.1.3</version>
+        <fix>
+            <item>fix #67 error page and duplicate threads when creating the birthday topic with Kunena 6.4 and 7</item>
+            <item>fix error page with profile links and Kunena 7 outside of the forum</item>
+            <item>fix #69 users without a birthdate were listed (Kunena 6.4 and 7)</item>
+        </fix>
+        <addition>
+        </addition>
+        <change>
+            <item>Kunena birthdates less than 5 years ago are ignored, because Kunena stores the current date for an empty birthdate</item>
+            <item>problems when creating the birthday topic are written to the log mod_sw_kbirthday.errors.php instead of being shown to visitors</item>
+        </change>
+        <remove>
+        </remove>
+        <note>
+        </note>
+    </changelog>
+    <changelog>
+        <element>mod_sw_kbirthday</element>
+        <type>module</type>
         <version>3.1.2</version>
         <fix>
             <item>fix warning for invalid Date usage</item>

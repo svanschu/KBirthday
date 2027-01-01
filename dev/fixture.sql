@@ -13,10 +13,11 @@ INSERT INTO jos_users (id, name, username, email, password, block, registerDate,
  (9006, 'Felix LeapDay',       'felix',     'felix@example.test',     '', 0, NOW(), '{}'),
  (9007, 'Grete NoBirthdate',   'grete',     'grete@example.test',     '', 0, NOW(), '{}'),
  (9008, 'Hans <i>Html</i>',    'hans',      'hans@example.test',      '', 0, NOW(), '{}'),
- (9009, 'Ida Hidden',          'ida',       'ida@example.test',       '', 0, NOW(), '{}');
+ (9009, 'Ida Hidden',          'ida',       'ida@example.test',       '', 0, NOW(), '{}'),
+ (9010, 'Jan EmptyProfile',    'jan',       'jan@example.test',       '', 0, NOW(), '{}');
 
 INSERT INTO jos_user_usergroup_map (user_id, group_id)
-SELECT id, 2 FROM jos_users WHERE id BETWEEN 9000 AND 9009;
+SELECT id, 2 FROM jos_users WHERE id BETWEEN 9000 AND 9010;
 
 -- Kunena profiles. Grete and the bot get no birthdate: Kunena 6/7 stores the column default 1000-01-01.
 INSERT INTO jos_kunena_users (userid, birthdate) VALUES
@@ -29,14 +30,15 @@ INSERT INTO jos_kunena_users (userid, birthdate) VALUES
  (9006, '1992-02-29'),                                       -- leap day
  (9007, DEFAULT),                                            -- no birthdate: must not be listed
  (9008, CURDATE() + INTERVAL 2 DAY - INTERVAL 50 YEAR),     -- HTML in the name: must be escaped
- (9009, CURDATE() + INTERVAL 3 DAY - INTERVAL 20 YEAR);     -- hidden via the module option "hideuser"
+ (9009, CURDATE() + INTERVAL 3 DAY - INTERVAL 20 YEAR),     -- hidden via the module option "hideuser"
+ (9010, CURDATE());                                          -- Kunena stores today for a profile saved without birthdate: must not be listed
 
 -- Kunena section + category for the "forum thread" connection (bcatid 9001, bot 9000)
 INSERT INTO jos_kunena_categories
- (id, parentid, name, alias, icon, description, headerdesc, topictemplate, class_sfx, params, published, ordering)
+ (id, parentid, name, alias, icon, description, headerdesc, topictemplate, class_sfx, params, published, ordering, access)
 VALUES
- (9000, 0,    'Birthday test section', 'birthday-test-section', '', '', '', '', '', '{}', 1, 1),
- (9001, 9000, 'Birthdays',             'birthdays',             '', '', '', '', '', '{}', 1, 1);
+ (9000, 0,    'Birthday test section', 'birthday-test-section', '', '', '', '', '', '{}', 1, 1, 1),
+ (9001, 9000, 'Birthdays',             'birthdays',             '', '', '', '', '', '{}', 1, 1, 1);
 INSERT INTO jos_kunena_aliases (alias, type, item, state) VALUES
  ('birthday-test-section', 'catid', '9000', 1),
  ('birthdays',             'catid', '9001', 1);
