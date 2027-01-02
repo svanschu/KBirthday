@@ -8,3 +8,6 @@ DROP TABLE #__sw_kbirthday;
 
 -- @since 1.9.0
 DROP TABLE #__schuweb_birthday_message;
+
+-- cache of versions before __BUMP_VERSION__
+DROP TABLE IF EXISTS #__schuweb_birthday;

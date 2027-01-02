@@ -9,6 +9,7 @@
 
 namespace SchuWeb\Module\Birthday\Site\Helper;
 
+use Joomla\CMS\Cache\Cache;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Date\Date;
@@ -100,18 +101,32 @@ abstract class BirthdayHelper
 
     /**
      * @since 1.6.0
-     * @return list of users
+     * @return array  list of users
      */
     private function getBirthdayUser()
     {
-        switch ($this->params->get('calcinterval')) {
-            case 'oneperday':
-                return $this->calcBirthdays();
-            case 'eachtime':
-            default:
-                return $this->getBirthdayData();
+        $list = $this->params->get('calcinterval') === 'oneperday' ? $this->getBirthdayDataOfToday() : $this->getBirthdayData();
+
+        foreach ($list ?: [] as $k => $v) {
+            //DON'T USE OFFSET! because the birthdate is saved without time 0:00-2h is a day earlier which is wrong!
+            $list[$k]['birthdate'] = new Date($v['year'] . '-' . $v['month'] . '-' . $v['day']);
         }
 
+        return $list ?: [];
+    }
+
+    /**
+     * Is it the birthday of the user? Same calculation as the list, so the list, the forum topic and the mail agree.
+     *
+     * @param   array  $user  entry of the list of birthdays
+     *
+     * @return  boolean
+     *
+     * @since   __BUMP_VERSION__
+     */
+    protected function isBirthday($user)
+    {
+        return (int) $user['till'] === 0;
     }
 
     /**
@@ -314,7 +329,7 @@ abstract class BirthdayHelper
     /**
      * Get the information from all users which have birthday in a defined space of time.
      *
-     * @return mixed|string
+     * @return array|null  null if the query failed
      */
     private function getBirthdayData()
     {
@@ -325,26 +340,31 @@ abstract class BirthdayHelper
                 $this->db->quoteName('b.id') . ' AS ' . $this->db->quoteName('userid'),
                 $this->db->quoteName('b.email')
             ]);
-        $jomsocial = '';
 
         $birthdayFields = $this->integration->getBirthdayDatabaseFields();
 
-        $query->select('YEAR(a.' . $birthdayFields['birthdate'] . ') AS year')
-            ->select('MONTH(a.' . $birthdayFields['birthdate'] . ') AS month')
-            ->select('DAYOFMONTH(a.' . $birthdayFields['birthdate'] . ') AS day')
-            ->select('DAYOFYEAR(a.' . $birthdayFields['birthdate'] . ') AS yearday')
-            ->select('DATEDIFF(DATE(a.' . $birthdayFields['birthdate'] . ') +
-                        INTERVAL(YEAR(CURDATE()) - YEAR(a.' . $birthdayFields['birthdate'] . ') + (RIGHT(CURDATE(),5)>RIGHT(DATE(a.' . $birthdayFields['birthdate'] . '),5)))
-                        YEAR, CURDATE()) AS till');
+        $birthdate = 'a.' . $birthdayFields['birthdate'];
+        // The date of the website, not CURDATE(): the database can be in another time zone
+        $today     = $this->db->quote($this->time_now->format('Y-m-d', true));
+        $age       = '(YEAR(' . $today . ') - YEAR(' . $birthdate . ') + (RIGHT(' . $today . ',5)>RIGHT(DATE(' . $birthdate . '),5)))';
+
+        $query->select('YEAR(' . $birthdate . ') AS year')
+            ->select('MONTH(' . $birthdate . ') AS month')
+            ->select('DAYOFMONTH(' . $birthdate . ') AS day')
+            ->select('DATEDIFF(DATE(' . $birthdate . ') + INTERVAL ' . $age . ' YEAR, ' . $today . ') AS till');
         if ($this->params->get('displayage'))
-            $query->select('(YEAR(CURDATE()) - YEAR(a.' . $birthdayFields['birthdate'] . ') + (RIGHT(CURDATE(),5)>RIGHT(DATE(a.' . $birthdayFields['birthdate'] . '),5))) AS age');
+            $query->select($age . ' AS age');
         $query->from($birthdayFields['fromtable'] . ' AS a')
-            ->innerJoin('#__users AS b ON a.' . $birthdayFields['userid'] . ' = b.id' . $jomsocial)
+            ->innerJoin('#__users AS b ON a.' . $birthdayFields['userid'] . ' = b.id')
             // No birthdate: NULL, 0000-00-00, 0001-01-01 or 1000-01-01 (default since Kunena 6.4)
             ->where('YEAR(a.' . $birthdayFields['birthdate'] . ') > 1000')
             ->having('till >= 0')
             ->having('till <= ' . $this->params->get('nextxdays'))
             ->order('till');
+
+        if (!empty($birthdayFields['condition'])) {
+            $query->where($birthdayFields['condition']);
+        }
 
         // Nobody is born after the registration, see KunenaHelper. Skip the check if the registration date is unknown.
         if (!empty($birthdayFields['beforeRegistration'])) {
@@ -355,105 +375,57 @@ abstract class BirthdayHelper
 
         $query->order($this->db->escape($birthdayFields['$order']));
         $this->db->setQuery($query, 0, $this->params->get('limit'));
-        $res = '';
+
         try {
-            $res = $this->db->loadAssocList();
+            return $this->db->loadAssocList();
         } catch (\RuntimeException $e) {
-            Log::add('Can\'t load user birthdates!', Log::ERROR, 'mod_sw_kbirthday');
+            Log::add('Can\'t load user birthdates! ' . $e->getMessage(), Log::ERROR, 'mod_sw_kbirthday');
         }
-        if (!empty ($res)) {
-            //setting up the right birthdate
-            //$todayyear = $this->time_now->format('Y', true);
-            foreach ($res as $k => $v) {
-                if ($v['year'] == 1 || empty ($v['year'])) {
-                    unset($res[$k]);
-                } else {
-                    //DON'T USE OFFSET! because the birthdate is saved without time 0:00-2h is a day earlier which is wrong!
-                    $res[$k]['birthdate']  = new Date($v['year'] . '-' . $v['month'] . '-' . $v['day']);
-                    $res[$k]['correction'] = 0;
-                    //both are leapyears or both are not
-                    if ($this->time_now->format('L') == $res[$k]['birthdate']->format('L')) {
-                        $res[$k]['correction'] = 0;
-                    } //now leap year and birthday not
-                    elseif (
-                        $this->time_now->format('L') == 1 && $res[$k]['birthdate']->format('L') == 0 &&
-                        $res[$k]['birthdate']->format('m') > 2
-                    ) {
-                        //this value have to added to the birthdate!
-                        $res[$k]['correction'] = 1;
-                    } //now non leap year but birthday leap year
-                    elseif (
-                        $this->time_now->format('L') == 0 && $res[$k]['birthdate']->format('L') == 1 &&
-                        $res[$k]['birthdate']->format('m') > 2
-                    ) {
-                        //this value have to added to the birthdate!
-                        $res[$k]['correction'] = -1;
-                    }
-                }
-            }
-        }
-        return $res;
+
+        return null;
     }
 
-    private function calcBirthdays()
+    /**
+     * The birthdays calculated once per day. Every set of module options has its own entry in the Joomla cache, with the
+     * day it was calculated for.
+     *
+     * @return array|null  null if the birthdays can't be loaded
+     *
+     * @since  __BUMP_VERSION__
+     */
+    private function getBirthdayDataOfToday()
     {
-        $db = Factory::getContainer()->get('DatabaseDriver');
-        $query = $db->getQuery(true);
+        $today   = $this->time_now->format('Y-m-d', true);
+        $options = [];
 
-        $query->select('calcdate')
-            ->from('#__schuweb_birthday');
-        $timestamp = $db->setQuery($query)->loadResult();
-
-
-        if (!empty($timestamp)) {
-            $diff      = (new Date($timestamp))->diff(new Date());
-            $oldCalc   = $diff->format('%a') != 0;
+        foreach (['integration', 'connection', 'k20integration', 'swkbcbfield', 'nextxdays', 'limit', 'displayage'] as $name) {
+            $options[$name] = $this->params->get($name);
         }
 
-        if (empty ($timestamp) || $oldCalc) {
+        $id    = md5(json_encode($options));
+        $cache = new Cache(['defaultgroup' => 'mod_sw_kbirthday', 'caching' => true, 'lifetime' => 1440]);
 
-            $db->truncateTable('#__schuweb_birthday');
+        try {
+            $entry = json_decode((string) $cache->get($id), true);
 
-            $listOfBirthdays = $this->getBirthdayData();
-
-            $insert = array();
-
-            foreach ($listOfBirthdays as $birthday) {
-                $insert[] = $birthday['userid']
-                    . ', ' . $birthday['till']
-                    . ', ' . $birthday['age']
-                    . ', ' . $db->q($birthday['birthdate']->format('Y-m-d'))
-                    . ', ' . $birthday['correction'];
+            if (isset($entry['day'], $entry['birthdays']) && $entry['day'] === $today) {
+                return $entry['birthdays'];
             }
+        } catch (\Throwable $e) {
+            Log::add('The list of birthdays can\'t be read from the cache: ' . $e->getMessage(), Log::WARNING, 'mod_sw_kbirthday');
+        }
 
-            if (!empty ($insert)) {
-                $query = $db->getQuery(true);
-                $query->insert('#__schuweb_birthday')
-                    ->columns('userid, daystill, age, birthdate, correction')
-                    ->values($insert);
+        $birthdays = $this->getBirthdayData();
 
-                $db->setQuery($query)
-                    ->execute();
+        // Don't keep a failed query for the whole day
+        if ($birthdays !== null) {
+            try {
+                $cache->store(json_encode(['day' => $today, 'birthdays' => $birthdays]), $id);
+            } catch (\Throwable $e) {
+                Log::add('The list of birthdays can\'t be cached: ' . $e->getMessage(), Log::WARNING, 'mod_sw_kbirthday');
             }
         }
 
-        //return the calculated list
-        $query = $db->getQuery(true);
-        $query->select([
-            $db->quoteName('userid'),
-            $db->quoteName('daystill') . 'as till',
-            $db->quoteName('age'),
-            $db->quoteName('birthdate'),
-            $db->quoteName('correction')
-             ])
-            ->from($db->quoteName('#__schuweb_birthday'));
-        $res = $db->setQuery($query)
-            ->loadAssocList();
-
-        foreach ($res as $k => $v) {
-            $res[$k]['birthdate'] = new Date($v['birthdate']);
-        }
-
-        return $res;
+        return $birthdays;
     }
 }

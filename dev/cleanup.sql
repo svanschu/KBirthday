@@ -15,7 +15,6 @@ DELETE FROM jos_modules      WHERE id BETWEEN 9000 AND 9099;
 DELETE FROM jos_user_usergroup_map WHERE user_id BETWEEN 9000 AND 9099;
 DELETE FROM jos_users              WHERE id BETWEEN 9000 AND 9099;
 
--- Module state: thread/mail bookkeeping and the "once per day" cache
+-- Module state: thread/mail bookkeeping ("once per day" is in the Joomla cache: php cli/joomla.php cache:clean)
 DELETE FROM jos_schuweb_birthday_message WHERE userid BETWEEN 9000 AND 9099;
 DELETE FROM jos_sw_kbirthday             WHERE uid BETWEEN 9000 AND 9099;
-DELETE FROM jos_schuweb_birthday;

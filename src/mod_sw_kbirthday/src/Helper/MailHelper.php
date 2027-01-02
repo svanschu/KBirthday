@@ -37,8 +37,8 @@ class MailHelper extends BirthdayHelper
 
         $username = $this->integration->getUserName($user);
 
-        if (($user['birthdate']->format('z') + $user['correction']) == ($this->time_now->format('z'))) {
-            if ($res && ($res['year'] != $this->time_now->format('Y'))) {
+        if ($this->isBirthday($user)) {
+            if ($res && ($res['year'] != $this->time_now->format('Y', true))) {
                 $query = $this->db->getQuery(true);
                 $query->delete('#__sw_kbirthday');
                 $query->where('uid=' . $this->db->escape($user['userid']));
@@ -66,7 +66,9 @@ class MailHelper extends BirthdayHelper
                 } else {
                     $query = $this->db->getQuery(true)
                         ->insert('#__sw_kbirthday')
-                        ->set('uid=' . $this->db->escape($user['userid']));
+                        ->set('uid=' . $this->db->escape($user['userid']))
+                        // date of the website, the year is compared with it
+                        ->set('date=' . $this->db->quote($this->time_now->format('Y-m-d H:i:s', true)));
                     $this->db->setQuery($query)
                         ->execute();
                 }
