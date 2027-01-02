@@ -9,6 +9,7 @@
             <item>fix #70 greeting mails were never sent with "one time per day"</item>
             <item>fix #70 wrong day and duplicate entries with "one time per day"</item>
             <item>fix birthday topic and greeting mail on another day than in the list (time zone, 29 February)</item>
+            <item>fix #74 other dates of a JomSocial profile were listed as birthday</item>
         </fix>
         <addition>
         </addition>

@@ -36,7 +36,8 @@ class KunenaHelper extends IntegrationHelper
         if ($integration === 'jomsocial') {
             $birthdayFields['birthdate'] = 'value';
             $birthdayFields['fromtable'] = '#__community_fields_values';
-            $birthdayFields['jomsocial'] = ' AND a.field_id = 3 ';
+            // The table has the values of all profile fields, the ID of the birthdate field can differ between sites
+            $birthdayFields['condition'] = "a.field_id IN (SELECT id FROM #__community_fields WHERE fieldcode = 'FIELD_BIRTHDATE')";
             $birthdayFields['userid'] = 'user_id';
         } elseif ($integration === 'communitybuilder') {
             //get the list of user birthdays

@@ -340,7 +340,6 @@ abstract class BirthdayHelper
                 $this->db->quoteName('b.id') . ' AS ' . $this->db->quoteName('userid'),
                 $this->db->quoteName('b.email')
             ]);
-        $jomsocial = '';
 
         $birthdayFields = $this->integration->getBirthdayDatabaseFields();
 
@@ -356,12 +355,16 @@ abstract class BirthdayHelper
         if ($this->params->get('displayage'))
             $query->select($age . ' AS age');
         $query->from($birthdayFields['fromtable'] . ' AS a')
-            ->innerJoin('#__users AS b ON a.' . $birthdayFields['userid'] . ' = b.id' . $jomsocial)
+            ->innerJoin('#__users AS b ON a.' . $birthdayFields['userid'] . ' = b.id')
             // No birthdate: NULL, 0000-00-00, 0001-01-01 or 1000-01-01 (default since Kunena 6.4)
             ->where('YEAR(a.' . $birthdayFields['birthdate'] . ') > 1000')
             ->having('till >= 0')
             ->having('till <= ' . $this->params->get('nextxdays'))
             ->order('till');
+
+        if (!empty($birthdayFields['condition'])) {
+            $query->where($birthdayFields['condition']);
+        }
 
         // Nobody is born after the registration, see KunenaHelper. Skip the check if the registration date is unknown.
         if (!empty($birthdayFields['beforeRegistration'])) {
